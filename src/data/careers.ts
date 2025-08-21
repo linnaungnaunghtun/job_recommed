@@ -38,7 +38,7 @@ export const careers: Career[] = [
     },
     education: 'A bachelor\'s degree in Computer Science, Software Engineering, or a related field is the traditional path. Some alternatives include associate degrees in computer-related fields or intensive coding bootcamps, though a bachelor\'s degree is preferred by most employers. Advanced degrees or industry certifications can provide additional competitive advantages.',
     icon: 'Code',
-    averageSalary: '$85,000 - $130,000',
+    averageSalary: '850,000 MMK - 1,300,000 MMK',
     jobGrowth: '25%',
     topCompanies: ['Google', 'Microsoft', 'Apple', 'Amazon', 'Meta']
   },
@@ -64,7 +64,7 @@ export const careers: Career[] = [
     },
     education: 'Typically requires a bachelor\'s or master\'s degree in data science, computer science, statistics, mathematics, or a related field. Many positions prefer advanced degrees, and professional certifications such as Certified Analytics Professional (CAP) or Microsoft Certified Azure Data Scientist Associate can be beneficial.',
     icon: 'BarChart3',
-    averageSalary: '$95,000 - $150,000',
+      averageSalary: '950,000 MMK - 1,500,000 MMK',
     jobGrowth: '35%',
     topCompanies: ['Netflix', 'Uber', 'Airbnb', 'Tesla', 'LinkedIn']
   },
@@ -90,7 +90,7 @@ export const careers: Career[] = [
     },
     education: 'Generally requires a bachelor\'s or associate\'s degree in computer science, computer engineering, network engineering, or information security. Industry certifications like Security+, CISSP, or Certified Ethical Hacker are highly valued. Some positions may accept candidates with related degrees and relevant work experience.',
     icon: 'Shield',
-    averageSalary: '$75,000 - $120,000',
+    averageSalary: '750,000 MMK - 1,200,000 MMK',
     jobGrowth: '33%',
     topCompanies: ['CrowdStrike', 'Palo Alto Networks', 'FireEye', 'Symantec', 'Check Point']
   },
@@ -115,7 +115,7 @@ export const careers: Career[] = [
     },
     education: 'A bachelor\'s degree in computer science, information technology, network engineering, or related field is typically required. Industry certifications such as CCNA, CCNP, CompTIA Network+, or CISSP are highly valuable and often preferred by employers.',
     icon: 'Network',
-    averageSalary: '$70,000 - $110,000',
+    averageSalary: '700,000 MMK - 1,100,000 MMK',
     jobGrowth: '6%',
     topCompanies: ['Cisco', 'Juniper Networks', 'IBM', 'HPE', 'VMware']
   },
@@ -141,7 +141,7 @@ export const careers: Career[] = [
     },
     education: 'Typically requires at least a bachelor\'s degree in human resources, business administration, or a related field. Many positions prefer candidates with Master\'s degrees or HR certifications such as SHRM-CP or PHR.',
     icon: 'Users',
-    averageSalary: '$65,000 - $105,000',
+    averageSalary: '650,000 MMK - 1,050,000 MMK',
     jobGrowth: '7%',
     topCompanies: ['Workday', 'ADP', 'Deloitte', 'PwC', 'KPMG']
   },
@@ -168,7 +168,7 @@ export const careers: Career[] = [
     },
     education: 'While not required, most entrepreneurs benefit from a business bachelor\'s degree or specialized entrepreneurship education. MBA programs in entrepreneurship provide valuable administration skills, though some successful entrepreneurs have succeeded without formal business education.',
     icon: 'Rocket',
-    averageSalary: 'Variable ($30,000 - $500,000+)',
+    averageSalary: 'Variable (300,000 MMK - 500,000 MMK)',
     jobGrowth: '8%',
     topCompanies: ['Y Combinator', 'Techstars', 'Sequoia Capital', '500 Startups', 'Andreessen Horowitz']
   },
@@ -194,7 +194,7 @@ export const careers: Career[] = [
     },
     education: 'Requires a bachelor\'s degree in Marketing, Business, Communications, or related field. Master\'s degree is preferred for senior positions, along with 4+ years of marketing experience with at least 1-2 years in management roles.',
     icon: 'Megaphone',
-    averageSalary: '$60,000 - $95,000',
+    averageSalary: '600,000 MMK - 950,000 MMK',
     jobGrowth: '10%',
     topCompanies: ['P&G', 'Unilever', 'Coca-Cola', 'Nike', 'Google']
   },
@@ -220,7 +220,7 @@ export const careers: Career[] = [
     },
     education: 'Typically requires a bachelor\'s degree in finance, accounting, economics, business, or related fields. Advanced degrees or certifications like CFA can provide significant career advantages. Some analysts begin working after graduation while others gain industry experience first.',
     icon: 'DollarSign',
-    averageSalary: '$55,000 - $85,000',
+    averageSalary: '550,000 MMK - 850,000 MMK',
     jobGrowth: '6%',
     topCompanies: ['Goldman Sachs', 'JP Morgan', 'Morgan Stanley', 'BlackRock', 'Vanguard']
   },
@@ -245,7 +245,7 @@ export const careers: Career[] = [
     },
     education: 'Most positions require at least a bachelor\'s degree, often in business, management, or a field related to the project area. Professional certifications like PMP, CAPM, or Scrum Master are highly valued and can significantly enhance career prospects.',
     icon: 'FolderKanban',
-    averageSalary: '$70,000 - $110,000',
+    averageSalary: '700,000 MMK - 1,100,000 MMK',
     jobGrowth: '7%',
     topCompanies: ['Accenture', 'IBM', 'Deloitte', 'McKinsey', 'BCG']
   },
@@ -271,7 +271,7 @@ export const careers: Career[] = [
     },
     education: 'Most employers expect a bachelor\'s degree in business administration, computer science, economics, or related numeracy fields. MBA or IIBA certifications (ECBA, CBAP) can provide additional competitive advantages.',
     icon: 'TrendingUp',
-    averageSalary: '$65,000 - $100,000',
+    averageSalary: '650,000 MMK - 1,000,000 MMK',
     jobGrowth: '14%',
     topCompanies: ['Accenture', 'Capgemini', 'IBM', 'Deloitte', 'PwC']
   },
@@ -296,7 +296,7 @@ export const careers: Career[] = [
     },
     education: 'Requires at least a bachelor\'s degree in computer science, information technology, or related field. Industry certifications in relevant technologies and extensive professional experience are crucial for credibility in this field.',
     icon: 'Settings',
-    averageSalary: '$80,000 - $125,000',
+    averageSalary: '800,000 MMK - 1,250,000 MMK',
     jobGrowth: '11%',
     topCompanies: ['Accenture', 'IBM', 'Deloitte', 'McKinsey', 'EY']
   }

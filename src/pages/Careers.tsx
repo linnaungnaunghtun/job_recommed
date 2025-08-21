@@ -4,16 +4,37 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { careers, getCareersByCategory } from "@/data/careers";
 import { useNavigate } from "react-router-dom";
-import { 
-  Code, BarChart3, Shield, Network, Users, Rocket, 
-  Megaphone, DollarSign, FolderKanban, TrendingUp, Settings,
-  Briefcase, TrendingUpIcon, GraduationCap, MapPin
+import {
+  Code,
+  BarChart3,
+  Shield,
+  Network,
+  Users,
+  Rocket,
+  Megaphone,
+  DollarSign,
+  FolderKanban,
+  TrendingUp,
+  Settings,
+  Briefcase,
+  TrendingUpIcon,
+  GraduationCap,
+  MapPin,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 
 const iconMap = {
-  Code, BarChart3, Shield, Network, Users, Rocket,
-  Megaphone, DollarSign, FolderKanban, TrendingUp, Settings
+  Code,
+  BarChart3,
+  Shield,
+  Network,
+  Users,
+  Rocket,
+  Megaphone,
+  DollarSign,
+  FolderKanban,
+  TrendingUp,
+  Settings,
 };
 
 const Careers = () => {
@@ -22,18 +43,28 @@ const Careers = () => {
   const navigate = useNavigate();
 
   const categories = [
-    { id: 'tech', name: 'Technology', color: 'career-tech', icon: Code },
-    { id: 'business', name: 'Business', color: 'career-business', icon: Briefcase },
-    { id: 'creative', name: 'Creative', color: 'career-creative', icon: TrendingUpIcon },
-    { id: 'finance', name: 'Finance', color: 'career-finance', icon: DollarSign },
+    { id: "tech", name: "Technology", color: "career-tech", icon: Code },
+    {
+      id: "business",
+      name: "Business",
+      color: "career-business",
+      icon: Briefcase,
+    },
+   
+    {
+      id: "finance",
+      name: "Finance",
+      color: "career-finance",
+      icon: DollarSign,
+    },
   ];
 
-  const displayedCareers = selectedCategory 
+  const displayedCareers = selectedCategory
     ? getCareersByCategory(selectedCategory)
     : careers;
 
-  const selectedCareerData = selectedCareer 
-    ? careers.find(c => c.id === selectedCareer)
+  const selectedCareerData = selectedCareer
+    ? careers.find((c) => c.id === selectedCareer)
     : null;
 
   return (
@@ -103,13 +134,7 @@ const Careers = () => {
                         borderLeftColor: `hsl(var(--${categoryInfo?.color}))`,
                       }}
                       onClick={() => {
-                        if (career.id === "software-developer") {
-                          navigate("/careers/software-developer");
-                        } else if (career.id === "data-scientist") {
-                          navigate("/careers/data-scientist");
-                        } else {
-                          setSelectedCareer(career.id);
-                        }
+                        setSelectedCareer(career.id);
                       }}
                     >
                       <CardHeader>
