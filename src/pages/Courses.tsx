@@ -22,10 +22,14 @@ import {
   Rocket,
   Settings,
   FolderKanban,
+  CheckCircle,
+  AlertCircle,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "@/hooks/use-toast";
 
 interface Course {
   id: string;
@@ -58,9 +62,12 @@ const categories = [
 ];
 
 const Courses = () => {
+  const { user } = useAuth();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [enrolling, setEnrolling] = useState<string | null>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
 
   // Helper function to convert skills string to array
   const convertSkillsToArray = (skills) => {
@@ -131,6 +138,93 @@ const Courses = () => {
     getCourses();
   }, []);
 
+  // Fetch enrolled courses for the current user
+  useEffect(() => {
+    if (user) {
+      fetchEnrolledCourses();
+    }
+  }, [user]);
+
+  const fetchEnrolledCourses = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("course_apply")
+        .select("course_id")
+        .eq("user_id", user.id);
+
+      if (error) {
+        console.error("Error fetching enrolled courses:", error);
+        return;
+      }
+
+      if (data) {
+        const courseIds = data.map((item) => item.course_id);
+        setEnrolledCourses(courseIds);
+      }
+    } catch (err) {
+      console.error("Error fetching enrolled courses:", err);
+    }
+  };
+
+  const enrollInCourse = async (courseId: string, courseTitle: string) => {
+    setEnrolling(courseId);
+
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to enroll in courses",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("course_apply")
+        .insert([
+          {
+            user_id: user.id,
+            course_id: courseId,
+            course_title: courseTitle,
+            enrollment_date: new Date().toISOString().split("T")[0],
+            status: "enrolled",
+          },
+        ])
+        .select();
+
+      if (error) {
+        console.error("Enrollment Error:", error.message);
+        toast({
+          title: "Enrollment Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
+        console.log("Enrollment successful:", data);
+        toast({
+          title: "Successfully Enrolled!",
+          description: `You are now enrolled in ${courseTitle}`,
+        });
+        setEnrolledCourses((prev) => [...prev, courseId]);
+      }
+    } catch (err) {
+      console.error("Unexpected error during enrollment:", err);
+      toast({
+        title: "Enrollment Failed",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setEnrolling(null);
+    }
+  };
+
   console.log(courses);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -164,6 +258,18 @@ const Courses = () => {
               Enhance your skills with our comprehensive courses designed by
               industry experts.
             </p>
+
+            {/* Authentication Notice */}
+            {!user && (
+              <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg max-w-2xl mx-auto">
+                <div className="flex items-center space-x-2 text-blue-700">
+                  <AlertCircle className="w-5 h-5" />
+                  <span className="font-medium">
+                    Sign in to enroll in courses and track your progress
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Search and Filters */}
@@ -258,7 +364,7 @@ const Courses = () => {
               {filteredCourses.map((course) => (
                 <Card
                   key={course.id}
-                  className="group hover:shadow-lg transition-all duration-300 hover:scale-105 gradient-card flex flex-col"
+                  className="group hover:shadow-lg transition-all duration-300 hover:scale-105 gradient-card flex flex-col h-full"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
@@ -287,52 +393,77 @@ const Courses = () => {
                     </p>
                   </CardHeader>
 
-                  <CardContent className="space-y-4 flex-1 flex flex-col">
-                    <p className="text-sm text-muted-foreground line-clamp-3">
-                      {course.description}
-                    </p>
+                  <CardContent className="flex-1 flex flex-col">
+                    <div className="space-y-4 flex-1">
+                      <p className="text-sm text-muted-foreground line-clamp-3">
+                        {course.description}
+                      </p>
 
-                    {/* Skills */}
-                    <div className="flex flex-wrap gap-1">
-                      {course.skills.slice(0, 3).map((skill, index) => (
-                        <Badge
-                          key={index}
-                          variant="secondary"
-                          className="text-xs"
-                        >
-                          {skill}
-                        </Badge>
-                      ))}
-                      {course.skills.length > 3 && (
-                        <Badge variant="secondary" className="text-xs">
-                          +{course.skills.length - 3}
-                        </Badge>
-                      )}
-                    </div>
+                      {/* Skills */}
+                      <div className="flex flex-wrap gap-1">
+                        {course.skills.slice(0, 3).map((skill, index) => (
+                          <Badge
+                            key={index}
+                            variant="secondary"
+                            className="text-xs"
+                          >
+                            {skill}
+                          </Badge>
+                        ))}
+                        {course.skills.length > 3 && (
+                          <Badge variant="secondary" className="text-xs">
+                            +{course.skills.length - 3}
+                          </Badge>
+                        )}
+                      </div>
 
-                    {/* Course Stats */}
-                    <div className="flex items-center justify-between text-sm text-muted-foreground">
-                      <div className="flex items-center space-x-4">
-                        <div className="flex items-center space-x-1">
-                          <Clock className="w-4 h-4" />
-                          <span>{course.duration}</span>
-                        </div>
-                        <div className="flex items-center space-x-1">
-                          <Users className="w-4 h-4" />
-                          <span>{course.students.toLocaleString()}</span>
+                      {/* Course Stats */}
+                      <div className="flex items-center justify-between text-sm text-muted-foreground">
+                        <div className="flex items-center space-x-4">
+                          <div className="flex items-center space-x-1">
+                            <Clock className="w-4 h-4" />
+                            <span>{course.duration}</span>
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            <Users className="w-4 h-4" />
+                            <span>{course.students.toLocaleString()}</span>
+                          </div>
                         </div>
                       </div>
                     </div>
 
                     {/* Price and CTA - Always at bottom */}
-                    <div className="flex items-center justify-between pt-3 border-t mt-auto">
+                    <div className="flex items-center justify-between pt-3 border-t mt-4">
                       <div className="text-2xl font-bold text-primary">
                         {course.price}
                       </div>
-                      <Button size="sm" className="group/btn">
-                        <PlayCircle className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
-                        Enroll Now
-                      </Button>
+                      {enrolledCourses.includes(course.id) ? (
+                        <div className="flex items-center space-x-2 text-green-600">
+                          <CheckCircle className="w-4 h-4" />
+                          <span className="text-sm font-medium">Enrolled</span>
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="group/btn"
+                          onClick={() =>
+                            enrollInCourse(course.id, course.title)
+                          }
+                          disabled={enrolling === course.id}
+                        >
+                          {enrolling === course.id ? (
+                            <div className="flex items-center space-x-2">
+                              <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
+                              <span>Enrolling...</span>
+                            </div>
+                          ) : (
+                            <>
+                              <PlayCircle className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
+                              Enroll Now
+                            </>
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

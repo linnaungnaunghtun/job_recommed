@@ -1,11 +1,21 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router-dom";
-import { Users, BookOpen, Briefcase, GraduationCap, Menu } from "lucide-react";
+import {
+  Users,
+  BookOpen,
+  Briefcase,
+  GraduationCap,
+  Menu,
+  User,
+  LogOut,
+} from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Navigation = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
 
   const navItems = [
     { path: "/", label: "Home", icon: Users },
@@ -46,6 +56,35 @@ const Navigation = () => {
                 </Link>
               );
             })}
+
+            {/* Auth/Profile Button */}
+            {user ? (
+              <div className="flex items-center space-x-2 ml-2">
+                <Link to="/profile">
+                  <Button
+                    variant="outline"
+                    className="flex items-center space-x-2"
+                  >
+                    <User className="w-4 h-4" />
+                    <span>Profile</span>
+                  </Button>
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={signOut}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
+              </div>
+            ) : (
+              <Link to="/auth">
+                <Button variant="outline" className="ml-2">
+                  Sign In
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -83,6 +122,38 @@ const Navigation = () => {
                   </Link>
                 );
               })}
+
+              {/* Mobile Auth/Profile Button */}
+              {user ? (
+                <>
+                  <Link to="/profile" onClick={() => setIsMenuOpen(false)}>
+                    <Button
+                      variant="outline"
+                      className="w-full flex items-center justify-center space-x-2"
+                    >
+                      <User className="w-4 h-4" />
+                      <span>Profile</span>
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    className="w-full flex items-center justify-center space-x-2 text-muted-foreground hover:text-foreground"
+                    onClick={() => {
+                      signOut();
+                      setIsMenuOpen(false);
+                    }}
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </Button>
+                </>
+              ) : (
+                <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                  <Button variant="outline" className="w-full">
+                    Sign In
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         )}

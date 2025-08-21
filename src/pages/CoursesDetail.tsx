@@ -28,11 +28,16 @@ import {
   TrendingUp as TrendingUpIcon,
   Building,
   ArrowLeft,
+  CheckCircle,
+  AlertCircle,
+  Upload,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import { careers, getCareerById } from "@/data/careers";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "@/hooks/use-toast";
 
 interface Course {
   id: string;
@@ -82,10 +87,15 @@ const categories = [
 ];
 
 const CoursesDetail = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("courses");
   const [courses, setCourses] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [applying, setApplying] = useState<string | null>(null);
+  const [appliedJobs, setAppliedJobs] = useState<string[]>([]);
+  const [enrolling, setEnrolling] = useState<string | null>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -103,6 +113,179 @@ const CoursesDetail = () => {
 
     getData();
   }, []);
+
+  // Fetch applied jobs and enrolled courses for the current user
+  useEffect(() => {
+    if (user) {
+      fetchAppliedJobs();
+      fetchEnrolledCourses();
+    }
+  }, [user]);
+
+  const fetchAppliedJobs = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("job_applications")
+        .select("job_id")
+        .eq("user_id", user.id);
+
+      if (error) {
+        console.error("Error fetching applied jobs:", error);
+        return;
+      }
+
+      if (data) {
+        const jobIds = data.map((item) => item.job_id);
+        setAppliedJobs(jobIds);
+      }
+    } catch (err) {
+      console.error("Error fetching applied jobs:", err);
+    }
+  };
+
+  const fetchEnrolledCourses = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("course_apply")
+        .select("course_id")
+        .eq("user_id", user.id);
+
+      if (error) {
+        console.error("Error fetching enrolled courses:", error);
+        return;
+      }
+
+      if (data) {
+        const courseIds = data.map((item) => item.course_id);
+        setEnrolledCourses(courseIds);
+      }
+    } catch (err) {
+      console.error("Error fetching enrolled courses:", err);
+    }
+  };
+
+  const applyForJob = async (
+    jobId: string,
+    jobTitle: string,
+    companyName: string
+  ) => {
+    setApplying(jobId);
+
+    try {
+      const {
+        data: { user: currentUser },
+      } = await supabase.auth.getUser();
+
+      if (!currentUser) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to apply for jobs",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("job_applications")
+        .insert([
+          {
+            user_id: currentUser.id,
+            job_id: jobId,
+            job_title: jobTitle,
+            company_name: companyName,
+            application_date: new Date().toISOString().split("T")[0],
+            status: "applied",
+          },
+        ])
+        .select();
+
+      if (error) {
+        console.error("Application Error:", error.message);
+        toast({
+          title: "Application Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
+        console.log("Application successful:", data);
+        toast({
+          title: "Successfully Applied!",
+          description: `Your application for ${jobTitle} at ${companyName} has been submitted`,
+        });
+        setAppliedJobs((prev) => [...prev, jobId]);
+      }
+    } catch (err) {
+      console.error("Unexpected error during application:", err);
+      toast({
+        title: "Application Failed",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setApplying(null);
+    }
+  };
+
+  const enrollInCourse = async (courseId: string, courseTitle: string) => {
+    setEnrolling(courseId);
+
+    try {
+      const {
+        data: { user: currentUser },
+      } = await supabase.auth.getUser();
+
+      if (!currentUser) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to enroll in courses",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("course_apply")
+        .insert([
+          {
+            user_id: currentUser.id,
+            course_id: courseId,
+            course_title: courseTitle,
+            enrollment_date: new Date().toISOString().split("T")[0],
+            status: "enrolled",
+          },
+        ])
+        .select();
+
+      if (error) {
+        console.error("Enrollment Error:", error.message);
+        toast({
+          title: "Enrollment Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
+        console.log("Enrollment successful:", data);
+        toast({
+          title: "Successfully Enrolled!",
+          description: `You are now enrolled in ${courseTitle}`,
+        });
+        setEnrolledCourses((prev) => [...prev, courseId]);
+      }
+    } catch (err) {
+      console.error("Unexpected error during enrollment:", err);
+      toast({
+        title: "Enrollment Failed",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setEnrolling(null);
+    }
+  };
 
   // Get category from URL path
   const getCategoryFromUrl = () => {
@@ -181,6 +364,19 @@ const CoursesDetail = () => {
                 ? "Enhance your skills with our comprehensive courses and discover exciting career opportunities."
                 : `Explore ${selectedCategory.toLowerCase()} courses and job opportunities to advance your career.`}
             </p>
+
+            {/* Authentication Notice */}
+            {!user && (
+              <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg max-w-2xl mx-auto">
+                <div className="flex items-center space-x-2 text-blue-700">
+                  <AlertCircle className="w-5 h-5" />
+                  <span className="font-medium">
+                    Sign in to enroll in courses, apply for jobs, and track your
+                    progress
+                  </span>
+                </div>
+              </div>
+            )}
             {selectedCategory !== "All" && (
               <div className="mt-4">
                 <Badge variant="secondary" className="text-lg px-4 py-2">
@@ -417,10 +613,35 @@ const CoursesDetail = () => {
                         <div className="text-2xl font-bold text-primary">
                           {course.price}
                         </div>
-                        <Button size="sm" className="group/btn">
-                          <PlayCircle className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
-                          Enroll Now
-                        </Button>
+                        {enrolledCourses.includes(course.id) ? (
+                          <div className="flex items-center space-x-2 text-green-600">
+                            <CheckCircle className="w-4 h-4" />
+                            <span className="text-sm font-medium">
+                              Enrolled
+                            </span>
+                          </div>
+                        ) : (
+                          <Button
+                            size="sm"
+                            className="group/btn"
+                            onClick={() =>
+                              enrollInCourse(course.id, course.title)
+                            }
+                            disabled={enrolling === course.id}
+                          >
+                            {enrolling === course.id ? (
+                              <div className="flex items-center space-x-2">
+                                <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
+                                <span>Enrolling...</span>
+                              </div>
+                            ) : (
+                              <>
+                                <PlayCircle className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
+                                Enroll Now
+                              </>
+                            )}
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
@@ -498,10 +719,32 @@ const CoursesDetail = () => {
 
                       {/* Apply Button - Always at bottom */}
                       <div className="pt-4 border-t mt-auto">
-                        <Button className="w-full group/btn">
-                          Apply Now
-                          <PlayCircle className="w-4 h-4 ml-2 group-hover/btn:scale-110 transition-transform" />
-                        </Button>
+                        {appliedJobs.includes(job.id) ? (
+                          <div className="flex items-center justify-center space-x-2 text-green-600 py-2">
+                            <CheckCircle className="w-5 h-5" />
+                            <span className="font-medium">Applied</span>
+                          </div>
+                        ) : (
+                          <Button
+                            className="w-full group/btn"
+                            onClick={() =>
+                              applyForJob(job.id, job.title, job.company)
+                            }
+                            disabled={applying === job.id}
+                          >
+                            {applying === job.id ? (
+                              <div className="flex items-center space-x-2">
+                                <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></div>
+                                <span>Applying...</span>
+                              </div>
+                            ) : (
+                              <>
+                                Apply Now
+                                <Upload className="w-4 h-4 ml-2 group-hover/btn:translate-x-1 transition-transform" />
+                              </>
+                            )}
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
